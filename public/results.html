@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trip Results - AI Travel Planner</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header>
+        <h1>✈️ AI-Travel Planner</h1>
+        <p class="sub">Your personalized trip recommendations</p>
+    </header>
+
+    <main class="results-main">
+        <section id="itinerary-section">
+            <h2>Itinerary</h2>
+            <div id="itinerary-render"></div>
+        </section>
+
+        <section id="places-section">
+            <h2>Recommended Places</h2>
+            <div id="places-grid" class="results-grid"></div>
+        </section>
+
+        <div class="actions">
+            <button id="back-btn" class="btn secondary">Back to Planner</button>
+            <button id="new-search-btn" class="btn primary">New Search</button>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // Read results from sessionStorage
+        const raw = sessionStorage.getItem('aiTravelResults');
+        if (!raw) {
+            document.body.innerHTML = '<main style="max-width:800px;margin:40px auto;padding:20px;"><h2>No results found</h2><p>Please go back and generate your trip.</p><a href="index.html">Back</a></main>';
+        } else {
+            const data = JSON.parse(raw);
+            const itineraryEl = document.getElementById('itinerary-render');
+            const placesGrid = document.getElementById('places-grid');
+
+            // Render itinerary (Markdown -> HTML)
+            try {
+                itineraryEl.innerHTML = `<div class="itinerary-card">${marked.parse(data.itinerary || '')}</div>`;
+                
+                // Add animation delays to list items
+                const listItems = itineraryEl.querySelectorAll('li');
+                listItems.forEach((item, index) => {
+                    item.style.setProperty('--item-index', index);
+                });
+            } catch (e) {
+                itineraryEl.innerHTML = `<div class="itinerary-card">${data.itinerary || ''}</div>`;
+            }
+
+            // Render places grid
+            const places = Array.isArray(data.places) ? data.places : [];
+            if (places.length === 0) {
+                placesGrid.innerHTML = '<p class="muted">No place recommendations available.</p>';
+            } else {
+                placesGrid.innerHTML = places.map((place, index) => {
+                    const img = place.image && place.image.length ? place.image : 'https://source.unsplash.com/collection/190727/800x600';
+                    const rating = (place.rating !== null && place.rating !== undefined) ? `<span class="rating">⭐ ${place.rating}</span>` : '';
+                    const address = place.address || '';
+                    const mapHref = (place.latitude && place.longitude) ? `https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+                    return `
+                        <article class="place-card" style="--card-index: ${index}">
+                            <div class="media"><img src="${img}" alt="${place.name}" loading="lazy"></div>
+                            <div class="content">
+                                <h3 class="place-name">${place.name}</h3>
+                                <p class="place-desc">${place.short_description || ''}</p>
+                                <p class="place-address">${address}</p>
+                                <div class="card-footer">
+                                    ${rating}
+                                    <a target="_blank" rel="noopener" href="${mapHref}" class="map-link">🗺️ View Map</a>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Buttons
+        document.getElementById('back-btn').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+        document.getElementById('new-search-btn').addEventListener('click', () => {
+            // Clear stored results and go back
+            sessionStorage.removeItem('aiTravelResults');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

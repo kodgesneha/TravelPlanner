@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Travel Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>✈️ AI-Travel Planner</h1>
+        <p class="sub">Discover your perfect adventure with AI-powered recommendations</p>
+    </header>
+    
+    <main>
+        <form id="planner-form">
+            <h2>🌍 Plan Your Dream Trip</h2>
+            
+            <label for="startCity">Starting City:</label>
+            <input type="text" id="startCity" placeholder="e.g., Bangalore, Mumbai" required>
+            
+            <label for="destination">Destination:</label>
+            <input type="text" id="destination" placeholder="e.g., Delhi,Goa" required>
+            
+            <div class="date-fields">
+                <div class="date-field">
+                    <label for="startDate">Start Date:</label>
+                    <input type="date" id="startDate" required>
+                </div>
+                <div class="date-field">
+                    <label for="endDate">End Date:</label>
+                    <input type="date" id="endDate" required>   
+                </div>
+            </div>
+            
+            <label for="interests">Interests:</label>
+            <input type="text" id="interests" placeholder="e.g., nature, history, food" required>
+            
+            <label for="style">Travel Style:</label>
+            <select id="style">
+                <option value="solo">Solo</option>
+                <option value="family">Family</option>
+                <option value="luxury">Luxury</option>
+                <option value="backpacking">Backpacking</option>
+            </select>
+            
+            <button type="submit" id="generate-btn">Generate My Trip</button>
+        </form>
+        
+        <section id="results-container">
+            <div id="loading" class="hidden">Generating your adventure...</div>
+            
+            <div id="itinerary-output"></div>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
